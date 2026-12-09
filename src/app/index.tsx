@@ -1,98 +1,102 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
+import { View, Text, FlatList, StyleSheet, Pressable, SafeAreaView } from 'react-native';
+import MenuCard from './components/MenuCard';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+const CAFE_NAME = 'Campus Hasssam Cafe';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+const MENU = [
+  { id: '1', name: 'Zinger Burger', price: 350, details: 'Crispy chicken patty with mayo' },
+  { id: '2', name: 'Loaded Fries',   price: 250 ,details:"anyone"},
+  { id: '3', name: 'Mint Margarita', price: 150, details: 'Fresh mint and lemon blend' },
+  { id: '4', name: 'Chicken Shawarma', price: 200, details: 'Special garlic sauce and pickles' },
+  { id: '5', name: 'Fudge Brownie', price: 180 ,details:"anyone"}
+];
 
 export default function HomeScreen() {
+  const [count, setCount] = useState(0);
+  const [total, setTotal] = useState(0);
+
+  function handleAddToOrder(item: any) {
+    setCount(count + 1);
+    setTotal(total + item.price);
+  }
+
+  function handleClear() {
+    setCount(0);
+    setTotal(0);
+  }
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <SafeAreaView style={styles.container}>
+      <View style={styles.headerArea}>
+        <Text style={styles.cafeName}>{CAFE_NAME}</Text>
+        {MENU.length === 0 ? (
+          <Text style={styles.empty}>No items found</Text>
+        ) : (
+          <Text style={styles.countText}>{MENU.length} items on the menu</Text>
+        )}
+      </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+      <FlatList
+        data={MENU}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <MenuCard
+            name={item.name}
+            price={item.price}
+            details={item.details}
+            onPress={() => handleAddToOrder(item)}
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        )}
+        contentContainerStyle={{ paddingBottom: 20 }}
+      />
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      <View style={styles.footer}>
+        <View style={styles.summaryRow}>
+          <Text style={styles.summaryText}>Items: <Text style={styles.boldText}>{count}</Text></Text>
+          <Text style={styles.summaryText}>Total: <Text style={styles.boldText}>Rs. {total}</Text></Text>
+        </View>
+        
+        <Pressable style={styles.clearButton} onPress={handleClear}>
+          <Text style={styles.clearButtonText}>Clear Order</Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+  container: { flex: 1, backgroundColor: '#f5f6fa' },
+  headerArea: { paddingVertical: 15, backgroundColor: '#fff', marginBottom: 10, borderBottomWidth: 1, borderColor: '#eee' },
+  cafeName:  { fontSize: 26, fontWeight: '900', textAlign: 'center', color: '#2c3e50', letterSpacing: 1 },
+  countText: { fontSize: 15, textAlign: 'center', marginTop: 5, color: '#7f8c8d', fontWeight: '500' },
+  empty:     { fontSize: 16, textAlign: 'center', marginTop: 10, color: '#e74c3c', fontWeight: 'bold' },
+  
+  footer:    { 
+    padding: 20, 
+    backgroundColor: '#fff', 
+    borderTopWidth: 1, 
+    borderColor: '#eee',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+    elevation: 10,
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
+  summaryRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 15 },
+  summaryText: { fontSize: 18, color: '#555' },
+  boldText: { fontWeight: 'bold', color: '#2c3e50' },
+  
+  clearButton: {
+    backgroundColor: '#e74c3c', 
+    paddingVertical: 14,
+    borderRadius: 10,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  clearButtonText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: 'bold',
+    letterSpacing: 1,
   },
 });
